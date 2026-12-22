@@ -10,10 +10,10 @@
     year: 2020
     status: in-review
     paper_url: "https://campus.mst.edu/ijde/contents/v15n2p14.pdf"
-    repo_url: "https://github.com/texasautiger/hilger-polar-lean"
+    repo_url: "https://github.com/John-M-Davis-Baylor/hilger-polar-lean"
     commit: "28c4e798119f097fc10525db10dd395d09c3f378"
-    blueprint_url: "https://texasautiger.github.io/hilger-polar-lean/blueprint/"
-    docs_url: "https://texasautiger.github.io/hilger-polar-lean/docs/"
+    blueprint_url: "https://john-m-davis-baylor.github.io/hilger-polar-lean/blueprint/"
+    docs_url: "https://john-m-davis-baylor.github.io/hilger-polar-lean/docs/"
     doi: "TBD"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"

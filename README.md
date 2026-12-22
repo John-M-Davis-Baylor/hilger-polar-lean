@@ -27,7 +27,7 @@ lake build
 lake env lean scripts/audit_axioms.lean
 ```
 
-- Blueprint: https://texasautiger.github.io/hilger-polar-lean/blueprint/
-- API docs: https://texasautiger.github.io/hilger-polar-lean/docs/
+- Blueprint: https://john-m-davis-baylor.github.io/hilger-polar-lean/blueprint/
+- API docs: https://john-m-davis-baylor.github.io/hilger-polar-lean/docs/
 
 Lean code: Apache-2.0. Blueprint prose: CC-BY-4.0.

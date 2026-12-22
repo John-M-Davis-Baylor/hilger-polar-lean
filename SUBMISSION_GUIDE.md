@@ -75,8 +75,8 @@ Each time a theorem becomes sorry-free, add `\leanok` to its blueprint entry.
 
 ## Step 4: publish the repository and its pages
 
-1. Create the empty public GitHub repo `texasautiger/hilger-polar-lean`, replace
-   `texasautiger` everywhere (`grep -rn texasautiger .`), then push.
+1. Create the empty public GitHub repo `John-M-Davis-Baylor/hilger-polar-lean`, replace
+   `John-M-Davis-Baylor` everywhere (`grep -rn John-M-Davis-Baylor .`), then push.
 2. Settings → Pages → Source: **GitHub Actions**. The workflow `.github/workflows/ci-pages.yml`
    builds, audits, and deploys `/blueprint/` and `/docs/`.
 3. Add the repository topic **`timescales-lean`** to appear in AFTS "Active Community Projects".
