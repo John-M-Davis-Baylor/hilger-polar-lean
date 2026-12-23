@@ -232,6 +232,90 @@ On the circle $|1+hz| = 1+hR > 1+hc$, so $F$ is the series by Theorem~\ref{thm:l
 and $e_z(nh,0) = (1+hz)^n$ by Lemma~\ref{lem:hZ_exp}.
 \end{proof}
 
+\chapter{Inversion on a discrete time scale}
+
+Let $0 \in \T$ and let $m > 0$ be a lower bound of the graininess, $\mu(t) \ge m$ for all $t \in \T$.
+Then $\T$ is discrete and unbounded above. The contour is the circle
+$\operatorname{Re}_m(z) = R$ with $R > c \ge 0$.
+
+\begin{definition}
+\label{def:discrete_laplace}
+\lean{HilgerPolar.HasLaplace, HilgerPolar.IsExpOrder}
+\leanok
+$\mathcal{L}\{f\}(z) = X$ if $\int_0^b e_{\ominus z}(\sigma(t),0) f(t)\,\Delta t \to X$ as
+$b \to \infty$ in $\T$. The function $f$ has exponential order $c$ if $|f(t)| \le K |e_c(t,0)|$ for
+$t \in \T$, $t \ge 0$.
+\end{definition}
+
+\begin{lemma}[$\operatorname{Re}_u(z)$ is nondecreasing in $u$]
+\label{lem:re_mono}
+\lean{HilgerPolar.DiscreteAux.one_add_mul_le_norm}
+\leanok
+If $0 < m \le u$ and $\operatorname{Re}_m(z) \ge r$, then $\operatorname{Re}_u(z) \ge r$.
+\end{lemma}
+\begin{proof}
+\leanok
+$1 + mz = (1 - \frac mu) + \frac mu (1 + uz)$, so $1 + mr \le 1 - \frac mu + \frac mu |1+uz|$.
+\end{proof}
+
+\begin{lemma}[Kernel, (2.6)]
+\label{lem:discrete_kernel}
+\lean{HilgerPolar.DiscreteAux.kernel}
+\leanok
+\uses{lem:re_mono}
+Let $t_0 = 0$, $t_{n+1} = \sigma(t_n)$ and $\mu_n = \mu(t_n)$. Then
+$\oint_{\operatorname{Re}_m(z)=R} e_z(t_n, \sigma(t_k))\,dz = 2\pi i/\mu_n$ if $k = n$ and $0$
+otherwise.
+\end{lemma}
+\begin{proof}
+\leanok
+For $k < n$ the integrand is a polynomial, and for $k = n$ it is $1/(1+\mu_n z)$, with its pole inside
+the circle. For $k > n$ it is $1/\prod_{j=n}^k (1+\mu_j z)$. By Lemma~\ref{lem:re_mono} it has no pole
+on or outside the circle, so the radius can be enlarged. With $k-n+1 \ge 2$ factors the integral over
+the circle $\operatorname{Re}_m(z) = r$ is $O(1/r)$, and it is therefore $0$.
+\end{proof}
+
+\begin{theorem}[Convergence of (1.1)]
+\label{thm:discrete_conv}
+\lean{HilgerPolar.exists_hasLaplace}
+\leanok
+\uses{def:discrete_laplace, lem:re_mono}
+If $f$ has exponential order $c$, then (1.1) converges for $\operatorname{Re}_m(z) \ge R$.
+\end{theorem}
+\begin{proof}
+\leanok
+The $k$-th term is at most $\frac KR \bigl(\frac{1+mc}{1+mR}\bigr)^k$, since
+$\frac{\mu_k}{1+\mu_k R} \le \frac1R$ and $\frac{1+uc}{1+uR}$ is nonincreasing in $u$.
+\end{proof}
+
+\begin{theorem}[(2.3) on a discrete time scale]
+\label{thm:discrete_contour}
+\lean{HilgerPolar.discrete_inversion_contour}
+\leanok
+\uses{lem:discrete_kernel, thm:discrete_conv}
+If $f$ has exponential order $c$ and $F = \mathcal{L}\{f\}$ on the circle, then for $t \in \T$,
+$t \ge 0$, $f(t) = \frac{1}{2\pi i}\oint_{\operatorname{Re}_m(z)=R} e_z(t,0) F(z)\,dz$.
+\end{theorem}
+\begin{proof}
+\leanok
+Integrate the series for $F$ termwise and use Lemma~\ref{lem:discrete_kernel}.
+\end{proof}
+
+\begin{theorem}[(2.7) on a discrete time scale]
+\label{thm:discrete_polar}
+\lean{HilgerPolar.discrete_inversion_polar, HilgerPolar.discrete_inversion_polar_of_mu_eq}
+\leanok
+\uses{thm:discrete_contour, lem:cov, thm:shift}
+With $z_p$ in polar form relative to $m$,
+\[ f(t) = \frac1{2\pi}\int_{-\pi/m}^{\pi/m} \frac{1+m z_p}{1+\mu(t) z_p}\,
+e_{z_p}(\sigma(t),0)\,F(z_p)\,d\omega. \]
+The quotient is $1$ if $\mu(t) = m$.
+\end{theorem}
+\begin{proof}
+\leanok
+$dz_p = i(1+m z_p)\,d\omega$ and $e_z(\sigma(t),0) = (1+\mu(t)z)\,e_z(t,0)$.
+\end{proof}
+
 \chapter{Example 2.1: the time scale $\mathbb{P}_{a,b}$}
 
 \begin{definition}[ROC boundary, from Jackson--Davis]

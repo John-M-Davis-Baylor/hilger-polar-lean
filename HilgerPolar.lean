@@ -8,4 +8,5 @@ module
 public import HilgerPolar.Polar
 public import HilgerPolar.Shift
 public import HilgerPolar.Inversion
+public import HilgerPolar.DiscreteInversion
 public import HilgerPolar.ExamplePab

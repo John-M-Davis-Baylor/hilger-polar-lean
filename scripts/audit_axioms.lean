@@ -25,6 +25,12 @@ import HilgerPolar
 #print axioms HilgerPolar.hasLaplaceH_laplaceH
 #print axioms HilgerPolar.inversion_contour
 #print axioms HilgerPolar.inversion_polar
+#print axioms HilgerPolar.DiscreteAux.one_add_mul_le_norm
+#print axioms HilgerPolar.DiscreteAux.kernel
+#print axioms HilgerPolar.exists_hasLaplace
+#print axioms HilgerPolar.discrete_inversion_contour
+#print axioms HilgerPolar.discrete_inversion_polar
+#print axioms HilgerPolar.discrete_inversion_polar_of_mu_eq
 #print axioms HilgerPolar.mem_rocBoundary_iff
 #print axioms HilgerPolar.polar_mem_rocBoundary_iff
 #print axioms HilgerPolar.real_mem_rocBoundary_of_gt

@@ -13,7 +13,8 @@ public import HilgerPolar.Shift
 /-!
 # Inversion of the Laplace transform via the polar form (eqs. (2.3)–(2.7))
 
-We formalize the inversion argument of §2 on the uniform time scale `T = hℤ` (`h > 0`). There
+We formalize the inversion argument of §2 on the uniform time scale `T = hℤ` (`h > 0`); see
+`HilgerPolar.DiscreteInversion` for discrete time scales in general. On `hℤ`
 the contour `Re_μ(z) = c` is the Hilger circle `|1 + h z| = 1 + h R` and every step of the
 paper's argument is rigorous.
 

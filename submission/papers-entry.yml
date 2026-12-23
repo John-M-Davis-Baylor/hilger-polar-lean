@@ -25,16 +25,19 @@
       $z = -1/\mu + (R + 1/\mu) e^{i\omega\mu}$ of the level sets $\operatorname{Re}_\mu(z) = R$
       of Hilger's complex plane, the shift identity
       $e_z(\sigma(t), t_0) = (1 + \mu R) e^{i\omega\mu} e_z(t, t_0)$, the contour and real-integral
-      inversion formulas (2.3) and (2.7) for the Laplace transform on $h\mathbb{Z}$, and the
+      inversion formulas (2.3) and (2.7) for the Laplace transform on discrete time scales whose
+      graininess is bounded below by a positive number, and the
       algebraic analysis of the region of convergence on $\mathbb{P}_{a,b}$ (Example 2.1).
     notes: >
-      All 26 audited theorems verified with 0 sorrys and standard axioms only (4 Lean modules).
+      All 32 audited theorems verified with 0 sorrys and standard axioms only (5 Lean modules).
       The Hilger real/imaginary parts and the decomposition of Section 1 are reused from
-      AFTS-2026-001. Formalization notes: (1) the inversion formulas (2.3) and (2.7) are
-      proved on $h\mathbb{Z}$, where the paper's change of variables (a single graininess
-      $\mu$) is valid; for nonconstant $\mu$ the circle $\operatorname{Re}_{\mu(t)}(z) = R$
-      need not enclose the poles $-1/\mu(s)$ and is not the ergodic contour of [13]. The
-      proof uses dominated convergence and the orthogonality
+      AFTS-2026-001. Formalization notes: (1) the paper's change of variables uses a single
+      graininess $\mu$; for nonconstant $\mu$ the circle $\operatorname{Re}_{\mu(t)}(z) = R$
+      need not enclose the poles $-1/\mu(s)$ and is not the ergodic contour of [13]. We use the
+      circle $\operatorname{Re}_m(z) = R$ for a lower bound $m > 0$ of the graininess, which
+      encloses all poles. Then (2.3) holds on every such time scale, and (2.7) holds with the
+      factor $(1 + m z_p)/(1 + \mu(t) z_p)$, which is $1$ on $h\mathbb{Z}$. The proof on
+      $h\mathbb{Z}$ uses dominated convergence and the orthogonality
       $\int_{-\pi/h}^{\pi/h} e^{ijh\omega}\,d\omega = (2\pi/h)[j=0]$ in place of the
       $\delta$-function step. The transform is the improper delta integral (1.1), which is shown
       to equal the series used in the proofs. (2) For $x > t$, $e_z(t,\sigma(x))$ has a pole of order $\ge 2$
@@ -51,7 +54,8 @@
       Lambert $W$, so the parametrization of $R(\omega)$ and the threshold in $c$ are
       stated through the defining equation $v e^v = w$; the threshold is proved as
       "a boundary point on $(-\infty,-1/b)$ exists iff $v e^v \le e^{-1}$, $v = a(1+bc)/b$",
-      i.e. $c \le (bW_0(1/e) - a)/(ab)$.
+      i.e. $c \le (bW_0(1/e) - a)/(ab)$. (7) In the solutions for $R$,
+      $-bW_0(\pm\cdots)$ must read $\pm bW_0(\pm\cdots)$ (checked by hand).
     bibtex: |
       @article{jackson2020polar,
         author  = {Jackson, Billy J. and Davis, John M. and Poulsen, Dylan},
