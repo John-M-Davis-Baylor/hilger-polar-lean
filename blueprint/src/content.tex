@@ -131,7 +131,7 @@ $e_{\ominus z}(\sigma(hk), 0) = (1+hz)^{-(k+1)}$.
 Induction on $n - m$ using $\sigma(hk) = h(k+1)$ and $\mu \equiv h$; then $e_{\ominus z} = 1/e_z$.
 \end{proof}
 
-\begin{definition}[Laplace transform, (1.1)]
+\begin{definition}[Laplace transform as a series]
 \label{def:laplace}
 \lean{HilgerPolar.laplaceH, HilgerPolar.HasExpOrder}
 \leanok
@@ -139,6 +139,29 @@ Induction on $n - m$ using $\sigma(hk) = h(k+1)$ and $\mu \equiv h$; then $e_{\o
 $\mathcal{L}\{f\}(z) = \sum_{k\ge0} h(1+hz)^{-(k+1)} f(kh)$; $f$ has exponential order $c$ if
 $|f(kh)| \le C(1+hc)^k$.
 \end{definition}
+
+\begin{definition}[Laplace transform, (1.1)]
+\label{def:hasLaplace}
+\lean{HilgerPolar.HasLaplaceH}
+\leanok
+$\mathcal{L}\{f\}(z) = X$ if $\int_0^{hN} e_{\ominus z}(\sigma(t),0) f(t)\,\Delta t \to X$ as
+$N \to \infty$.
+\end{definition}
+
+\begin{theorem}[The series is the delta integral (1.1)]
+\label{thm:laplace_integral}
+\lean{HilgerPolar.hIntegers_deltaIntegral_zero_eq_sum, HilgerPolar.hasLaplaceH_laplaceH}
+\leanok
+\uses{def:laplace, def:hasLaplace, lem:hZ_exp}
+On $h\mathbb{Z}$, $\int_0^{hN} f(t)\,\Delta t = \sum_{k<N} h f(kh)$. If $f$ has exponential order
+$c > -1/h$ and $\operatorname{Re}_h(z) > c$, then the delta integral (1.1) converges to the series
+of Definition~\ref{def:laplace}.
+\end{theorem}
+\begin{proof}
+\leanok
+Induction on $N$ gives the finite sum. The series converges by comparison with a geometric series of
+ratio $(1+hc)/|1+hz| < 1$, and its partial sums are the delta integrals by Lemma~\ref{lem:hZ_exp}.
+\end{proof}
 
 \begin{lemma}[Kernel, (2.6)]
 \label{lem:kernel}
@@ -193,6 +216,106 @@ $f(nh) = \frac{1}{2\pi}\int_{-\pi/h}^{\pi/h} e_{z_p}(\sigma(nh),0)\,\mathcal{L}\
 Termwise, $(1+hz_p)^{n+1}\cdot h(1+hz_p)^{-(k+1)}f(kh) = h f(kh)(1+hR)^{n-k}e^{i(n-k)h\omega}$, which is bounded by $hC(1+hR)^n r^k$ with $r = (1+hc)/(1+hR) < 1$. Dominated convergence lets us integrate termwise, and $\int_{-\pi/h}^{\pi/h} e^{ijh\omega}\,d\omega = (2\pi/h)\,[j=0]$. (This replaces the paper's Fubini/$\delta$-function step.)
 \end{proof}
 
+\begin{theorem}[(2.3) and (2.7) for the transform (1.1)]
+\label{thm:inv_delta}
+\lean{HilgerPolar.inversion_contour, HilgerPolar.inversion_polar}
+\leanok
+\uses{thm:laplace_integral, thm:inv_contour, thm:inv_polar, thm:polar}
+Let $f$ have exponential order $c > -1/h$, let $R > c$, and let $F(z) = \mathcal{L}\{f\}(z)$ in the
+sense of (1.1) on the circle $\operatorname{Re}_h(z) = R$. Then for $t = nh$, $n \ge 0$,
+\[ f(t) = \frac{1}{2\pi i}\oint_{\operatorname{Re}_h(z)=R} e_z(t,0)\,F(z)\,dz
+= \frac{1}{2\pi}\int_{-\pi/h}^{\pi/h} e_{z_p}(\sigma(t),0)\,F(z_p)\,d\omega. \]
+\end{theorem}
+\begin{proof}
+\leanok
+On the circle $|1+hz| = 1+hR > 1+hc$, so $F$ is the series by Theorem~\ref{thm:laplace_integral},
+and $e_z(nh,0) = (1+hz)^n$ by Lemma~\ref{lem:hZ_exp}.
+\end{proof}
+
+\chapter{Inversion on a discrete time scale}
+
+Let $0 \in \T$ and let $m > 0$ be a lower bound of the graininess, $\mu(t) \ge m$ for all $t \in \T$.
+Then $\T$ is discrete and unbounded above. The contour is the circle
+$\operatorname{Re}_m(z) = R$ with $R > c \ge 0$.
+
+\begin{definition}
+\label{def:discrete_laplace}
+\lean{HilgerPolar.HasLaplace, HilgerPolar.IsExpOrder}
+\leanok
+$\mathcal{L}\{f\}(z) = X$ if $\int_0^b e_{\ominus z}(\sigma(t),0) f(t)\,\Delta t \to X$ as
+$b \to \infty$ in $\T$. The function $f$ has exponential order $c$ if $|f(t)| \le K |e_c(t,0)|$ for
+$t \in \T$, $t \ge 0$.
+\end{definition}
+
+\begin{lemma}[$\operatorname{Re}_u(z)$ is nondecreasing in $u$]
+\label{lem:re_mono}
+\lean{HilgerPolar.DiscreteAux.one_add_mul_le_norm}
+\leanok
+If $0 < m \le u$ and $\operatorname{Re}_m(z) \ge r$, then $\operatorname{Re}_u(z) \ge r$.
+\end{lemma}
+\begin{proof}
+\leanok
+$1 + mz = (1 - \frac mu) + \frac mu (1 + uz)$, so $1 + mr \le 1 - \frac mu + \frac mu |1+uz|$.
+\end{proof}
+
+\begin{lemma}[Kernel, (2.6)]
+\label{lem:discrete_kernel}
+\lean{HilgerPolar.DiscreteAux.kernel}
+\leanok
+\uses{lem:re_mono}
+Let $t_0 = 0$, $t_{n+1} = \sigma(t_n)$ and $\mu_n = \mu(t_n)$. Then
+$\oint_{\operatorname{Re}_m(z)=R} e_z(t_n, \sigma(t_k))\,dz = 2\pi i/\mu_n$ if $k = n$ and $0$
+otherwise.
+\end{lemma}
+\begin{proof}
+\leanok
+For $k < n$ the integrand is a polynomial, and for $k = n$ it is $1/(1+\mu_n z)$, with its pole inside
+the circle. For $k > n$ it is $1/\prod_{j=n}^k (1+\mu_j z)$. By Lemma~\ref{lem:re_mono} it has no pole
+on or outside the circle, so the radius can be enlarged. With $k-n+1 \ge 2$ factors the integral over
+the circle $\operatorname{Re}_m(z) = r$ is $O(1/r)$, and it is therefore $0$.
+\end{proof}
+
+\begin{theorem}[Convergence of (1.1)]
+\label{thm:discrete_conv}
+\lean{HilgerPolar.exists_hasLaplace}
+\leanok
+\uses{def:discrete_laplace, lem:re_mono}
+If $f$ has exponential order $c$, then (1.1) converges for $\operatorname{Re}_m(z) \ge R$.
+\end{theorem}
+\begin{proof}
+\leanok
+The $k$-th term is at most $\frac KR \bigl(\frac{1+mc}{1+mR}\bigr)^k$, since
+$\frac{\mu_k}{1+\mu_k R} \le \frac1R$ and $\frac{1+uc}{1+uR}$ is nonincreasing in $u$.
+\end{proof}
+
+\begin{theorem}[(2.3) on a discrete time scale]
+\label{thm:discrete_contour}
+\lean{HilgerPolar.discrete_inversion_contour}
+\leanok
+\uses{lem:discrete_kernel, thm:discrete_conv}
+If $f$ has exponential order $c$ and $F = \mathcal{L}\{f\}$ on the circle, then for $t \in \T$,
+$t \ge 0$, $f(t) = \frac{1}{2\pi i}\oint_{\operatorname{Re}_m(z)=R} e_z(t,0) F(z)\,dz$.
+\end{theorem}
+\begin{proof}
+\leanok
+Integrate the series for $F$ termwise and use Lemma~\ref{lem:discrete_kernel}.
+\end{proof}
+
+\begin{theorem}[(2.7) on a discrete time scale]
+\label{thm:discrete_polar}
+\lean{HilgerPolar.discrete_inversion_polar, HilgerPolar.discrete_inversion_polar_of_mu_eq}
+\leanok
+\uses{thm:discrete_contour, lem:cov, thm:shift}
+With $z_p$ in polar form relative to $m$,
+\[ f(t) = \frac1{2\pi}\int_{-\pi/m}^{\pi/m} \frac{1+m z_p}{1+\mu(t) z_p}\,
+e_{z_p}(\sigma(t),0)\,F(z_p)\,d\omega. \]
+The quotient is $1$ if $\mu(t) = m$.
+\end{theorem}
+\begin{proof}
+\leanok
+$dz_p = i(1+m z_p)\,d\omega$ and $e_z(\sigma(t),0) = (1+\mu(t)z)\,e_z(t,0)$.
+\end{proof}
+
 \chapter{Example 2.1: the time scale $\mathbb{P}_{a,b}$}
 
 \begin{definition}[ROC boundary, from Jackson--Davis]
@@ -230,7 +353,7 @@ for the appropriate branch $W$ of the Lambert $W$ function.
 Substitute $x = -\tfrac1b + (R+\tfrac1b)\cos(b\omega)$ into (2.9) and exponentiate.
 \end{proof}
 
-\begin{theorem}[Disconnection]
+\begin{theorem}[The threshold in $c$]
 \label{thm:disconnect}
 \lean{HilgerPolar.real_mem_rocBoundary_of_gt, HilgerPolar.exists_real_mem_rocBoundary_lt_iff}
 \leanok
@@ -241,4 +364,20 @@ iff $v e^v \le 1/e$ for $v = a(1+bc)/b$, i.e.\ iff $c \le (bW_0(1/e) - a)/(ab)$.
 \begin{proof}
 \leanok
 For $x > -1/b$, (2.9) reads $x = c - \tfrac1a\ln\tfrac{1+bx}{1+bc}$, whose right side is decreasing in $x$. For $x < -1/b$ it is equivalent to $w e^{-w} = v e^{v}$ with $w = -\tfrac ab(1+bx) > 0$; the map $w \mapsto w e^{-w}$ has maximum $e^{-1}$ (from $w \le e^{w-1}$) and, by the intermediate value theorem, takes every value in $(0, e^{-1}]$ on $(0,1]$.
+\end{proof}
+
+\begin{theorem}[The region of convergence is connected]
+\label{thm:roc_connected}
+\lean{HilgerPolar.roc, HilgerPolar.isPreconnected_roc}
+\leanok
+\uses{def:roc, lem:one_add_mul_polar}
+For all $a, b > 0$ and $c > -1/b$, the region $\{z = x+iy : e^{2a(c-x)}(1+bc)^2 < |1+bz|^2\}$ is
+connected. (The paper says that the ROC disconnects for $c$ below the threshold of
+Theorem~\ref{thm:disconnect}. What disconnects there is its boundary and its complement.)
+\end{theorem}
+\begin{proof}
+\leanok
+Rotate $z$ about $-1/b$ to the positive real axis through the angles between
+$\operatorname{Arg}(1+bz)$ and $0$. This keeps $|1+bz|$ and does not decrease $x$, so the path stays
+in the region. It ends on the ray $(c,\infty)$, which lies in the region.
 \end{proof}

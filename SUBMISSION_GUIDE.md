@@ -87,7 +87,7 @@ Each time a theorem becomes sorry-free, add `\leanok` to its blueprint entry.
 From a checkout of `timescales-lean/TimeScales`, with your entry pasted into `papers.yml`:
 
 ```bash
-python3 scripts/verify_submission.py --papers papers.yml --paper-id AFTS-2026-002 --local-repo ../hilger-polar-lean --skip-http
+python3 scripts/verify_submission.py --papers papers.yml --paper-id AFTS-2026-007 --local-repo ../hilger-polar-lean --skip-http
 ```
 
 ## Step 6: submit
@@ -110,16 +110,17 @@ fill in `notes` with the formalization findings (listed below).
 | §1 Hilger Re/Im, decomposition | reused from AFTS-2026-001 | done upstream |
 | (2.1) polar form | general `h > 0` | proved |
 | (2.2) shift identity | any time scale, right-scattered `t` | proved |
-| (2.3)–(2.7) inversion | `T = hℤ` | proved |
-| Example 2.1 | algebra of the ROC curve; results of [13] taken as given | proved |
-| Fubini/δ-function argument for general discrete `T` | **not formalized** | see note 1 |
+| (2.3)–(2.7) inversion | discrete `T` with graininess at least `m > 0`, circle `Re_m(z) = R`; also `T = hℤ` separately | proved |
+| Example 2.1 | algebra of the ROC curve and connectedness of the ROC; that the curve bounds the ROC is taken from [13] | proved |
 
 ## Findings so far (for the `notes` field)
 
 1. **Scope of the inversion argument.** The change of variables fixes one graininess `μ`. For
    non-constant `μ`, the circle `Re_{μ(t)}(z) = R` need not enclose the poles `-1/μ(s)` of
    `e_z(t, σ(x))`, and it is not the ergodic contour `Re_m(z) = c` of [13]. The argument as
-   written is rigorous on `hℤ`.
+   written is rigorous on `hℤ`. With the circle for a lower bound `m` of the graininess it holds on
+   every discrete `T`, and (2.7) gets the factor `(1 + m z_p)/(1 + μ(t) z_p)`
+   (`DiscreteInversion.lean`).
 2. **Kernel for `x > t`.** `e_z(t, σ(x))` is not analytic inside the contour: it has a pole of
    order ≥ 2 at `-1/μ`. The integral is still 0 because the residue is 0.
 3. **Orientation.** With `1/(2πi)`, (2.3) holds counterclockwise, which is how the paper's own
@@ -127,6 +128,10 @@ fill in `notes` with the formalization findings (listed below).
 4. **Typo in Example 2.1.** The denominator `(1+bx)² + (1+by)²` should be `(1+bx)² + (by)²`.
 5. **Lambert W.** Mathlib has no Lambert W, so (2.9)-based formulas are stated through
    `v e^v = w`.
+6. **"The ROC becomes disconnected."** The ROC on `P_{a,b}` is always connected
+   (`isPreconnected_roc`). Below the threshold in `c`, its boundary and its complement disconnect.
+7. **Sign in Example 2.1.** In the solutions for `R`, `-b W₀(±…)` should be `±b W₀(±…)`. With the
+   printed sign the positive argument gives `R = -c - 2/b`, not `R = c`.
 
 ## Fallback: TimeScales version conflict
 

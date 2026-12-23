@@ -14,8 +14,8 @@ public import HilgerPolar.Polar
 Following [Jackson–Davis, *An ergodic approach to Laplace transforms on time scales*], the
 boundary of the region of convergence (ROC) of the Laplace transform on `P_{a,b}` for functions
 of exponential order `c` is the curve `f(x, y) = 1`. We take that curve as a definition. The
-results of [13] themselves (that this curve *is* the ROC boundary, and that the ROC disconnects
-exactly when the curve meets the real axis away from `c`) are not formalized here.
+result of [13] that this curve *is* the ROC boundary is not formalized here; see
+`example_3_2_region₁` in https://github.com/John-M-Davis-Baylor/ergodic-laplace-lean.
 
 ## Main results
 
@@ -26,14 +26,18 @@ exactly when the curve meets the real axis away from `c`) are not formalized her
   Multiplying by `(a/b) cos(bω)` gives the paper's Lambert-W formulas for `R(ω)`.
 * `HilgerPolar.real_mem_rocBoundary_of_gt`: the only boundary point on `(-1/b, ∞)` is `c`
   (the paper's "positive argument for `W₀` reduces to `R = c`").
-* `HilgerPolar.exists_real_mem_rocBoundary_lt_iff`: a boundary point on `(-∞, -1/b)` (the
-  disconnection points `R₁, R₂`) exists iff `v e^v ≤ 1/e` with `v = a(1 + bc)/b`, i.e.
+* `HilgerPolar.exists_real_mem_rocBoundary_lt_iff`: a boundary point on `(-∞, -1/b)` (with
+  `Re_b(x) = R₁` or `R₂`) exists iff `v e^v ≤ 1/e` with `v = a(1 + bc)/b`, i.e.
   `c ≤ (b W₀(1/e) - a)/(ab)`.
+* `HilgerPolar.isPreconnected_roc`: the ROC itself, `f(x, y) < 1`, is connected for every `c`.
 
 ## Notes on the paper
 
 * The displayed `f(x, y)` has denominator `(1 + bx)² + (1 + by)²`. The subsequent computation
   `(x + 1/b)² + y² = (R + 1/b)²` requires `|1 + bz|² = (1 + bx)² + (by)²`. We use the latter.
+* The paper says that the ROC disconnects when `c < (b W₀(1/e) - a)/(ab)`. The ROC is always
+  connected. What disconnects below this threshold is its boundary and its complement (for `c ≥ 0`,
+  `example_3_2_disconnects₁` in `ergodic-laplace-lean`).
 * Mathlib (at `v4.36.0`) has no Lambert `W` function, so the results are stated through the
   defining equation `v e^v = w`. Defining `W₀`, `W₋₁` here is an optional extension.
 -/
@@ -175,8 +179,9 @@ private theorem mem_rocBoundary_lt_iff {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (
     rw [this, h]
     field_simp
 
-/-- **Disconnection criterion.** A boundary point on `x < -1/b` exists iff
-`v e^v ≤ e⁻¹` for `v = a(1 + bc)/b`, i.e. iff `c ≤ (b W₀(1/e) - a)/(ab)`. -/
+/-- **The threshold in `c`.** A boundary point on `x < -1/b` exists iff
+`v e^v ≤ e⁻¹` for `v = a(1 + bc)/b`, i.e. iff `c ≤ (b W₀(1/e) - a)/(ab)`.
+Equality is included: there the curve meets `x < -1/b` in a single point (`R₁ = R₂`). -/
 theorem exists_real_mem_rocBoundary_lt_iff {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hc : -b⁻¹ < c) :
     (∃ x < -b⁻¹, (x : ℂ) ∈ rocBoundary a b c) ↔
@@ -219,5 +224,83 @@ theorem exists_real_mem_rocBoundary_lt_iff {a b c : ℝ} (ha : 0 < a) (hb : 0 < 
     have hw' : -(a / b) * (1 + b * (-w / a - b⁻¹)) = w := by
       field_simp; ring
     rw [hw', hw]
+
+/-- The region of convergence on `P_{a,b}` for exponential order `c`, `f(x, y) < 1`:
+`e^{2a(c - x)} (1 + bc)² < |1 + b z|²`. Its boundary curve `f(x, y) = 1` is `rocBoundary`. -/
+def roc (a b c : ℝ) : Set ℂ :=
+  {z | Real.exp (2 * a * (c - z.re)) * (1 + b * c) ^ 2 < Complex.normSq (1 + (b : ℂ) * z)}
+
+private lemma normSq_one_add_mul (b : ℝ) (z : ℂ) :
+    Complex.normSq (1 + (b : ℂ) * z) = (1 + b * z.re) ^ 2 + (b * z.im) ^ 2 := by
+  simp [Complex.normSq_apply]; ring
+
+/-- **The region of convergence is always connected**, for all `a, b > 0` and `c > -1/b`. Rotating
+`z` about `-1/b` to the positive real axis keeps `|1 + b z|` and does not decrease `Re z`, so it
+stays in the region and ends on the ray `(c, ∞)`. -/
+theorem isPreconnected_roc {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : -b⁻¹ < c) :
+    IsPreconnected (roc a b c) := by
+  have hq := one_add_mul_pos_of_gt hb hc
+  -- rotate about -1/b to the positive axis, keeping |1+bz|; then move along the real axis
+  have hray : ∀ x : ℝ, c < x → (x : ℂ) ∈ roc a b c := fun x hx ↦ by
+    simp only [roc, mem_ofPred_eq, normSq_one_add_mul, ofReal_re, ofReal_im]
+    have h1 : Real.exp (2 * a * (c - x)) < 1 := by rw [Real.exp_lt_one_iff]; nlinarith
+    have h2 : (1 + b * c) ^ 2 < (1 + b * x) ^ 2 := by gcongr
+    nlinarith [Real.exp_pos (2 * a * (c - x)), sq_nonneg (1 + b * c)]
+  refine isPreconnected_of_forall ((c + 1 : ℝ) : ℂ) fun z hz ↦ ?_
+  set w := 1 + (b : ℂ) * z with hw
+  have hbC : (b : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
+  have hzre : 1 + b * z.re = ‖w‖ * Real.cos w.arg := by
+    rw [Complex.norm_mul_cos_arg]; simp [hw]
+  set g : ℝ → ℂ := fun θ ↦ polar b ((‖w‖ - 1) / b) (θ / b) with hg
+  have hgre : ∀ θ, 1 + b * (g θ).re = ‖w‖ * Real.cos θ := fun θ ↦ by
+    simp only [hg, polar_re]; rw [div_mul_cancel₀ _ hb.ne']; field_simp; ring
+  have hgw : ∀ θ : ℝ, 1 + (b : ℂ) * g θ = (‖w‖ : ℂ) * exp (θ * I) := fun θ ↦ by
+    simp only [hg]; rw [one_add_mul_polar hb.ne', div_mul_cancel₀ _ hb.ne']
+    congr 2; field_simp; ring
+  have hgmem : ∀ θ ∈ uIcc 0 w.arg, g θ ∈ roc a b c := fun θ hθ ↦ by
+    have hcos : Real.cos w.arg ≤ Real.cos θ := by
+      have hpi := Complex.abs_arg_le_pi w
+      rw [← Real.cos_abs w.arg, ← Real.cos_abs θ]
+      refine Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) hpi ?_
+      simpa using abs_sub_left_of_mem_uIcc hθ
+    have hre : z.re ≤ (g θ).re := by
+      have := mul_le_mul_of_nonneg_left hcos (norm_nonneg w)
+      rw [← hzre, ← hgre] at this; nlinarith
+    have hz' : Real.exp (2 * a * (c - z.re)) * (1 + b * c) ^ 2 < Complex.normSq w := hz
+    simp only [roc, mem_ofPred_eq]
+    rw [hgw, Complex.normSq_eq_norm_sq, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
+      Complex.norm_real, norm_norm, ← Complex.normSq_eq_norm_sq]
+    refine lt_of_le_of_lt ?_ hz'
+    gcongr
+  have hgc : Continuous g := by
+    simp only [hg, polar]; exact (continuous_circleMap _ _).comp (by fun_prop)
+  have hz1 : g w.arg = z := by
+    have := hgw w.arg
+    rw [Complex.norm_mul_exp_arg_mul_I, hw] at this
+    exact mul_left_cancel₀ hbC (add_left_cancel this)
+  have hg0 : g 0 = (((‖w‖ - 1) / b : ℝ) : ℂ) := by
+    have := hgw 0
+    refine mul_left_cancel₀ hbC (add_left_cancel (a := (1 : ℂ)) ?_)
+    rw [this]; push_cast; field_simp; simp
+  have hc0 : c < (‖w‖ - 1) / b := by
+    have hm := hgmem 0 left_mem_uIcc
+    rw [hg0] at hm
+    by_contra hle
+    push Not at hle
+    simp only [roc, mem_ofPred_eq, normSq_one_add_mul, ofReal_re, ofReal_im] at hm
+    have e : 1 + b * ((‖w‖ - 1) / b) = ‖w‖ := by field_simp; ring
+    have h1 : 1 ≤ Real.exp (2 * a * (c - (‖w‖ - 1) / b)) := Real.one_le_exp (by
+      have := sub_nonneg.2 hle; positivity)
+    have h2 : ‖w‖ ≤ 1 + b * c := by rw [← e]; gcongr
+    rw [e] at hm
+    nlinarith [norm_nonneg w, sq_nonneg (1 + b * c)]
+  refine ⟨g '' uIcc 0 w.arg ∪ ((↑) : ℝ → ℂ) '' Ioi c, ?_, Or.inr ⟨c + 1, by simp, rfl⟩,
+    Or.inl ⟨w.arg, right_mem_uIcc, hz1⟩, ?_⟩
+  · rintro _ (⟨θ, hθ, rfl⟩ | ⟨x, hx, rfl⟩)
+    · exact hgmem θ hθ
+    · exact hray x hx
+  · exact IsPreconnected.union (g 0) ⟨0, left_mem_uIcc, rfl⟩ ⟨_, hc0, hg0.symm⟩
+      (isPreconnected_uIcc.image _ hgc.continuousOn)
+      (isPreconnected_Ioi.image _ continuous_ofReal.continuousOn)
 
 end HilgerPolar
