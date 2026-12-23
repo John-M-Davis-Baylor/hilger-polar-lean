@@ -1,6 +1,7 @@
 # Draft entry for timescales-lean/TimeScales `papers.yml`.
-# Ready to submit. The pinned commit is the last one that changed code or blueprint.
-  - id: AFTS-2026-002            # TODO: confirm the next free id with the maintainers
+# Before submitting, set `commit` to the full SHA of the commit to archive. The one below predates
+# the delta-integral link and the connectedness theorem described in the notes.
+  - id: AFTS-2026-007            # next free id on 2026-12-23; check again before submitting
     title: "A Polar Representation of the Hilger Complex Plane"
     authors:
       - "Billy J. Jackson"
@@ -27,7 +28,7 @@
       inversion formulas (2.3) and (2.7) for the Laplace transform on $h\mathbb{Z}$, and the
       algebraic analysis of the region of convergence on $\mathbb{P}_{a,b}$ (Example 2.1).
     notes: >
-      All 21 theorems verified with 0 sorrys and standard axioms only (4 Lean modules).
+      All 26 audited theorems verified with 0 sorrys and standard axioms only (4 Lean modules).
       The Hilger real/imaginary parts and the decomposition of Section 1 are reused from
       AFTS-2026-001. Formalization notes: (1) the inversion formulas (2.3) and (2.7) are
       proved on $h\mathbb{Z}$, where the paper's change of variables (a single graininess
@@ -35,16 +36,19 @@
       need not enclose the poles $-1/\mu(s)$ and is not the ergodic contour of [13]. The
       proof uses dominated convergence and the orthogonality
       $\int_{-\pi/h}^{\pi/h} e^{ijh\omega}\,d\omega = (2\pi/h)[j=0]$ in place of the
-      $\delta$-function step. (2) For $x > t$, $e_z(t,\sigma(x))$ has a pole of order $\ge 2$
+      $\delta$-function step. The transform is the improper delta integral (1.1), which is shown
+      to equal the series used in the proofs. (2) For $x > t$, $e_z(t,\sigma(x))$ has a pole of order $\ge 2$
       at $-1/\mu$ inside the contour, so $\oint e_z(t,\sigma(x))\,dz = 0$ holds because the
       residue vanishes, not by analyticity (formalized as (2.6)). (3) With the factor
       $1/(2\pi i)$, (2.3) holds for the counterclockwise orientation, which is the
       orientation of the paper's own parametrization; the text says "clockwise". (4) In
       Example 2.1 the ROC curve's denominator $(1+bx)^2 + (1+by)^2$ must read
-      $(1+bx)^2 + (by)^2 = |1+bz|^2$ for the subsequent computation. (5) The results of [13]
-      used in Example 2.1 (that this curve bounds the ROC, and that disconnection occurs
-      exactly at real boundary points other than $c$) are taken as given. Mathlib has no
-      Lambert $W$, so the parametrization of $R(\omega)$ and the disconnection threshold are
+      $(1+bx)^2 + (by)^2 = |1+bz|^2$ for the subsequent computation. (5) The result of [13]
+      used in Example 2.1 (that this curve bounds the ROC) is taken as given. The text says
+      that the ROC disconnects for $c$ below the threshold, but the region
+      $e^{2a(c-x)}(1+bc)^2 < |1+bz|^2$ is connected for all $a, b > 0$ and $c > -1/b$
+      (proved); what disconnects is its boundary and its complement. (6) Mathlib has no
+      Lambert $W$, so the parametrization of $R(\omega)$ and the threshold in $c$ are
       stated through the defining equation $v e^v = w$; the threshold is proved as
       "a boundary point on $(-\infty,-1/b)$ exists iff $v e^v \le e^{-1}$, $v = a(1+bc)/b$",
       i.e. $c \le (bW_0(1/e) - a)/(ab)$.

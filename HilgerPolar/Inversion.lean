@@ -19,8 +19,10 @@ paper's argument is rigorous.
 
 ## Main definitions
 
-* `HilgerPolar.laplaceH h f z`: the Bohner–Peterson Laplace transform (1.1) on `hℤ`,
-  `L{f}(z) = ∫_0^∞ e_{⊖z}(σ(t), 0) f(t) Δt = ∑_{k ≥ 0} h (1 + h z)^{-(k+1)} f(k h)`.
+* `HilgerPolar.laplaceH h f z`: the series `∑_{k ≥ 0} h (1 + h z)^{-(k+1)} f(k h)`. By
+  `HilgerPolar.hasLaplaceH_laplaceH` it is the Bohner–Peterson Laplace transform (1.1) on `hℤ`,
+  `L{f}(z) = ∫_0^∞ e_{⊖z}(σ(t), 0) f(t) Δt`.
+* `HilgerPolar.HasLaplaceH hh f z X`: the improper delta integral (1.1) on `hℤ` converges to `X`.
 * `HilgerPolar.HasExpOrder h c f`: `‖f(k h)‖ ≤ C (1 + h c)^k`.
 
 ## Main results
@@ -32,6 +34,9 @@ paper's argument is rigorous.
   that turns the contour integral into a real integral (§2, p. 423).
 * `HilgerPolar.laplaceH_inversion_contour` (**eq. (2.3)**).
 * `HilgerPolar.laplaceH_inversion_polar` (**eq. (2.7)**), where the shift `σ(t)` appears.
+* `HilgerPolar.hasLaplaceH_laplaceH` (**eq. (1.1)**): the series is the improper delta integral.
+* `HilgerPolar.inversion_contour`, `HilgerPolar.inversion_polar`: (2.3) and (2.7) stated with the
+  delta integral (1.1) and the time scale exponential `e_z`.
 
 ## Notes on the paper
 
@@ -45,7 +50,7 @@ paper's argument is rigorous.
 
 @[expose] public section
 
-open Complex Set MeasureTheory TimeScale
+open Complex Set Filter MeasureTheory TimeScale Topology
 
 namespace HilgerPolar
 
@@ -97,7 +102,8 @@ theorem hIntegers_deltaExp_circleMinus_sigma (hh : 0 < h) {z : ℂ} (hz : 1 + (h
   rw [T.deltaExp_circleMinus hreg (by rw [hσ]; exact mul_intCast_mem_hIntegers hh _) h0, hσ,
     hexp, zpow_neg]
 
-/-- The Laplace transform (1.1) on `hℤ`, with `f k` standing for `f(k h)`. -/
+/-- The Laplace transform on `hℤ` as a series, with `f k` standing for `f(k h)`. It equals the
+delta integral (1.1) by `hasLaplaceH_laplaceH`. -/
 noncomputable def laplaceH (h : ℝ) (f : ℕ → ℂ) (z : ℂ) : ℂ :=
   ∑' k : ℕ, (h : ℂ) * (1 + (h : ℂ) * z) ^ (-((k : ℤ) + 1)) * f k
 
@@ -303,5 +309,128 @@ theorem laplaceH_inversion_polar (hh : 0 < h) {c R : ℝ} (hc : -h⁻¹ < c) (hc
   rw [integral_inversion_polar hh hc hcR hf n]
   have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   field_simp
+
+/-! ### The link to the delta integral and the time scale exponential
+
+`laplaceH` is a series and the two theorems above contain powers of `1 + h z`. Here we show that the
+series is the improper delta integral (1.1), and restate (2.3) and (2.7) with (1.1) and `e_z`. -/
+
+private lemma isRdContinuous_hIntegers (hh : 0 < h) (f : ℝ → ℂ) :
+    (hIntegers h hh).IsRdContinuous f := by
+  refine ⟨?_, ?_⟩
+  · intro t ht hσ
+    obtain ⟨k, rfl⟩ := ht
+    have hrs : (hIntegers h hh).IsRightScattered (h * (k : ℝ)) :=
+      ⟨mul_intCast_mem_hIntegers hh k, by rw [sigma_hIntegers hh k]; linarith⟩
+    exact False.elim ((ne_of_lt hrs.lt_sigma) hσ.symm)
+  · intro t hld
+    obtain ⟨k, rfl⟩ := hld.mem
+    have hls : (hIntegers h hh).IsLeftScattered (h * (k : ℝ)) :=
+      ⟨mul_intCast_mem_hIntegers hh k, by rw [rho_hIntegers hh k]; linarith⟩
+    exact absurd hld.rho_eq (ne_of_lt hls.rho_lt)
+
+/-- The delta integral on `hℤ` is a finite sum: `∫_0^{hN} f(t) Δt = ∑_{k < N} h f(hk)`. -/
+theorem hIntegers_deltaIntegral_zero_eq_sum (hh : 0 < h) (f : ℝ → ℂ) (N : ℕ) :
+    (hIntegers h hh).deltaIntegral f 0 (h * ((N : ℤ) : ℝ)) =
+      ∑ k ∈ Finset.range N, (h : ℂ) * f (h * ((k : ℤ) : ℝ)) := by
+  induction N with
+  | zero => simp
+  | succ k ih =>
+    have h0 : (0 : ℝ) ∈ hIntegers h hh := by simpa using mul_intCast_mem_hIntegers hh 0
+    have hs : h * (((k + 1 : ℕ) : ℤ) : ℝ) = (hIntegers h hh).σ (h * ((k : ℤ) : ℝ)) := by
+      rw [sigma_hIntegers]; push_cast; ring
+    rw [Finset.sum_range_succ, ← ih,
+      ← (hIntegers h hh).deltaIntegral_add_adjacent (isRdContinuous_hIntegers hh f) h0
+      (mul_intCast_mem_hIntegers hh k) (mul_intCast_mem_hIntegers hh _), hs,
+      (hIntegers h hh).deltaIntegral_sigma _ (mul_intCast_mem_hIntegers hh k), mu_hIntegers,
+      Complex.real_smul]
+
+/-- `L{f}(z) = X` on `hℤ` in the sense of (1.1): the delta integrals
+`∫_0^b e_{⊖z}(σ(t), 0) f(t) Δt` tend to `X` as `b = hN → ∞`. -/
+def HasLaplaceH (hh : 0 < h) (f : ℝ → ℂ) (z X : ℂ) : Prop :=
+  Tendsto (fun N : ℕ ↦ (hIntegers h hh).deltaIntegral
+    (fun t ↦ (hIntegers h hh).deltaExp ((hIntegers h hh).circleMinus (fun _ ↦ z))
+      ((hIntegers h hh).σ t) 0 * f t) 0 (h * ((N : ℤ) : ℝ))) atTop (𝓝 X)
+
+/-- **Eq. (1.1) on `hℤ`.** For `f` of exponential order `c` and `Re_h(z) > c`, that is
+`|1 + h z| > 1 + h c`, the improper delta integral (1.1) converges to `laplaceH`. -/
+theorem hasLaplaceH_laplaceH (hh : 0 < h) {c : ℝ} (hc : -h⁻¹ < c) {f : ℝ → ℂ}
+    (hf : HasExpOrder h c (fun k ↦ f (h * ((k : ℤ) : ℝ)))) {z : ℂ}
+    (hz : 1 + h * c < ‖1 + (h : ℂ) * z‖) :
+    HasLaplaceH hh f z (laplaceH h (fun k ↦ f (h * ((k : ℤ) : ℝ))) z) := by
+  have hq : 0 < 1 + h * c := one_add_mul_pos_of_gt hh hc
+  have hn : 0 < ‖1 + (h : ℂ) * z‖ := hq.trans hz
+  have hz0 : 1 + (h : ℂ) * z ≠ 0 := norm_pos_iff.mp hn
+  obtain ⟨C, hC⟩ := hf
+  have hsum : Summable (fun k : ℕ ↦ (h : ℂ) * (1 + (h : ℂ) * z) ^ (-((k : ℤ) + 1)) *
+      f (h * ((k : ℤ) : ℝ))) := by
+    refine Summable.of_norm_bounded
+      ((summable_geometric_of_lt_one (div_pos hq hn).le ((div_lt_one hn).2 hz)).mul_left
+        (h * C * ‖1 + (h : ℂ) * z‖⁻¹)) fun k ↦ ?_
+    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh, norm_zpow,
+      zpow_neg, zpow_add_one₀ hn.ne', zpow_natCast, div_pow]
+    have := hC k
+    calc _ ≤ h * (‖1 + (h : ℂ) * z‖ ^ k * ‖1 + (h : ℂ) * z‖)⁻¹ * (C * (1 + h * c) ^ k) := by
+          gcongr
+      _ = _ := by field_simp
+  refine hsum.hasSum.tendsto_sum_nat.congr fun N ↦ ?_
+  rw [hIntegers_deltaIntegral_zero_eq_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [hIntegers_deltaExp_circleMinus_sigma hh hz0, mul_assoc]
+
+private lemma deltaExp_eq_pow (hh : 0 < h) {z : ℂ} (hz : 1 + (h : ℂ) * z ≠ 0) (n : ℕ) :
+    (hIntegers h hh).deltaExp (fun _ ↦ z) (h * ((n : ℤ) : ℝ)) 0 = (1 + (h : ℂ) * z) ^ n ∧
+    (hIntegers h hh).deltaExp (fun _ ↦ z) ((hIntegers h hh).σ (h * ((n : ℤ) : ℝ))) 0 =
+      (1 + (h : ℂ) * z) ^ (n + 1) := by
+  have e : ∀ n : ℕ, (hIntegers h hh).deltaExp (fun _ ↦ z) (h * ((n : ℤ) : ℝ)) 0 =
+      (1 + (h : ℂ) * z) ^ n := fun n ↦ by
+    simpa using hIntegers_deltaExp_const_zpow hh hz 0 n
+  refine ⟨e n, ?_⟩
+  rw [← e (n + 1), sigma_hIntegers]; congr 1; push_cast; ring
+
+/-- On the circle `Re_h(z) = R` with `R > c`, `|1 + h z| > 1 + h c`. -/
+private lemma one_add_mul_lt_norm_polar (hh : 0 < h) {c R : ℝ} (hc : -h⁻¹ < c) (hcR : c < R)
+    (ω : ℝ) : 1 + h * c < ‖1 + (h : ℂ) * polar h R ω‖ := by
+  have hq : 0 < 1 + h * R := one_add_mul_pos_of_gt hh (hc.trans hcR)
+  rw [one_add_mul_polar hh.ne', norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
+    Complex.norm_real, Real.norm_eq_abs, abs_of_pos hq]
+  gcongr
+
+/-- **Eq. (2.3) for the transform (1.1).** If `F(z) = L{f}(z)` on the circle `Re_h(z) = R`, where
+`R > c` and `f` has exponential order `c`, then
+`f(t) = (1/2πi) ∮_{Re_h(z) = R} e_z(t, 0) F(z) dz` for `t = nh`. -/
+theorem inversion_contour (hh : 0 < h) {c R : ℝ} (hc : -h⁻¹ < c) (hcR : c < R) {f : ℝ → ℂ}
+    (hf : HasExpOrder h c (fun k ↦ f (h * ((k : ℤ) : ℝ)))) {F : ℂ → ℂ}
+    (hF : ∀ z ∈ Metric.sphere (-(h : ℂ)⁻¹) (R + h⁻¹), HasLaplaceH hh f z (F z)) (n : ℕ) :
+    (2 * Real.pi * I)⁻¹ *
+        (∮ z in C(-(h : ℂ)⁻¹, R + h⁻¹),
+          (hIntegers h hh).deltaExp (fun _ ↦ z) (h * ((n : ℤ) : ℝ)) 0 * F z) =
+      f (h * ((n : ℤ) : ℝ)) := by
+  have hR := hc.trans hcR
+  rw [← laplaceH_inversion_contour hh hc hcR hf n]
+  congr 1
+  refine circleIntegral.integral_congr (by linarith) fun z hz ↦ ?_
+  obtain ⟨ω, -, rfl⟩ := (hilgerRe_eq_iff hh hR).1 ((setOf_hilgerRe_eq hh hR).symm ▸ hz)
+  have hlt := one_add_mul_lt_norm_polar hh hc hcR ω
+  rw [(deltaExp_eq_pow hh (polar_mem_hilgerPlane hh hR ω) n).1,
+    tendsto_nhds_unique (hF _ hz) (hasLaplaceH_laplaceH hh hc hf hlt)]
+
+/-- **Eq. (2.7) for the transform (1.1).** If `F(z) = L{f}(z)` on the circle `Re_h(z) = R`, then
+`f(t) = (1/2π) ∫_{-π/h}^{π/h} e_{z_p}(σ(t), 0) F(z_p) dω` for `t = nh`. -/
+theorem inversion_polar (hh : 0 < h) {c R : ℝ} (hc : -h⁻¹ < c) (hcR : c < R) {f : ℝ → ℂ}
+    (hf : HasExpOrder h c (fun k ↦ f (h * ((k : ℤ) : ℝ)))) {F : ℂ → ℂ}
+    (hF : ∀ ω, HasLaplaceH hh f (polar h R ω) (F (polar h R ω))) (n : ℕ) :
+    (2 * Real.pi : ℂ)⁻¹ *
+        (∫ ω in -(Real.pi / h)..(Real.pi / h),
+          (hIntegers h hh).deltaExp (fun _ ↦ polar h R ω)
+            ((hIntegers h hh).σ (h * ((n : ℤ) : ℝ))) 0 * F (polar h R ω)) =
+      f (h * ((n : ℤ) : ℝ)) := by
+  have hR := hc.trans hcR
+  rw [← laplaceH_inversion_polar hh hc hcR hf n]
+  congr 1
+  refine intervalIntegral.integral_congr fun ω _ ↦ ?_
+  have hlt := one_add_mul_lt_norm_polar hh hc hcR ω
+  rw [(deltaExp_eq_pow hh (polar_mem_hilgerPlane hh hR ω) n).2,
+    tendsto_nhds_unique (hF ω) (hasLaplaceH_laplaceH hh hc hf hlt)]
 
 end HilgerPolar

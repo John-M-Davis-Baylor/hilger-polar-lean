@@ -131,7 +131,7 @@ $e_{\ominus z}(\sigma(hk), 0) = (1+hz)^{-(k+1)}$.
 Induction on $n - m$ using $\sigma(hk) = h(k+1)$ and $\mu \equiv h$; then $e_{\ominus z} = 1/e_z$.
 \end{proof}
 
-\begin{definition}[Laplace transform, (1.1)]
+\begin{definition}[Laplace transform as a series]
 \label{def:laplace}
 \lean{HilgerPolar.laplaceH, HilgerPolar.HasExpOrder}
 \leanok
@@ -139,6 +139,29 @@ Induction on $n - m$ using $\sigma(hk) = h(k+1)$ and $\mu \equiv h$; then $e_{\o
 $\mathcal{L}\{f\}(z) = \sum_{k\ge0} h(1+hz)^{-(k+1)} f(kh)$; $f$ has exponential order $c$ if
 $|f(kh)| \le C(1+hc)^k$.
 \end{definition}
+
+\begin{definition}[Laplace transform, (1.1)]
+\label{def:hasLaplace}
+\lean{HilgerPolar.HasLaplaceH}
+\leanok
+$\mathcal{L}\{f\}(z) = X$ if $\int_0^{hN} e_{\ominus z}(\sigma(t),0) f(t)\,\Delta t \to X$ as
+$N \to \infty$.
+\end{definition}
+
+\begin{theorem}[The series is the delta integral (1.1)]
+\label{thm:laplace_integral}
+\lean{HilgerPolar.hIntegers_deltaIntegral_zero_eq_sum, HilgerPolar.hasLaplaceH_laplaceH}
+\leanok
+\uses{def:laplace, def:hasLaplace, lem:hZ_exp}
+On $h\mathbb{Z}$, $\int_0^{hN} f(t)\,\Delta t = \sum_{k<N} h f(kh)$. If $f$ has exponential order
+$c > -1/h$ and $\operatorname{Re}_h(z) > c$, then the delta integral (1.1) converges to the series
+of Definition~\ref{def:laplace}.
+\end{theorem}
+\begin{proof}
+\leanok
+Induction on $N$ gives the finite sum. The series converges by comparison with a geometric series of
+ratio $(1+hc)/|1+hz| < 1$, and its partial sums are the delta integrals by Lemma~\ref{lem:hZ_exp}.
+\end{proof}
 
 \begin{lemma}[Kernel, (2.6)]
 \label{lem:kernel}
@@ -193,6 +216,22 @@ $f(nh) = \frac{1}{2\pi}\int_{-\pi/h}^{\pi/h} e_{z_p}(\sigma(nh),0)\,\mathcal{L}\
 Termwise, $(1+hz_p)^{n+1}\cdot h(1+hz_p)^{-(k+1)}f(kh) = h f(kh)(1+hR)^{n-k}e^{i(n-k)h\omega}$, which is bounded by $hC(1+hR)^n r^k$ with $r = (1+hc)/(1+hR) < 1$. Dominated convergence lets us integrate termwise, and $\int_{-\pi/h}^{\pi/h} e^{ijh\omega}\,d\omega = (2\pi/h)\,[j=0]$. (This replaces the paper's Fubini/$\delta$-function step.)
 \end{proof}
 
+\begin{theorem}[(2.3) and (2.7) for the transform (1.1)]
+\label{thm:inv_delta}
+\lean{HilgerPolar.inversion_contour, HilgerPolar.inversion_polar}
+\leanok
+\uses{thm:laplace_integral, thm:inv_contour, thm:inv_polar, thm:polar}
+Let $f$ have exponential order $c > -1/h$, let $R > c$, and let $F(z) = \mathcal{L}\{f\}(z)$ in the
+sense of (1.1) on the circle $\operatorname{Re}_h(z) = R$. Then for $t = nh$, $n \ge 0$,
+\[ f(t) = \frac{1}{2\pi i}\oint_{\operatorname{Re}_h(z)=R} e_z(t,0)\,F(z)\,dz
+= \frac{1}{2\pi}\int_{-\pi/h}^{\pi/h} e_{z_p}(\sigma(t),0)\,F(z_p)\,d\omega. \]
+\end{theorem}
+\begin{proof}
+\leanok
+On the circle $|1+hz| = 1+hR > 1+hc$, so $F$ is the series by Theorem~\ref{thm:laplace_integral},
+and $e_z(nh,0) = (1+hz)^n$ by Lemma~\ref{lem:hZ_exp}.
+\end{proof}
+
 \chapter{Example 2.1: the time scale $\mathbb{P}_{a,b}$}
 
 \begin{definition}[ROC boundary, from Jackson--Davis]
@@ -230,7 +269,7 @@ for the appropriate branch $W$ of the Lambert $W$ function.
 Substitute $x = -\tfrac1b + (R+\tfrac1b)\cos(b\omega)$ into (2.9) and exponentiate.
 \end{proof}
 
-\begin{theorem}[Disconnection]
+\begin{theorem}[The threshold in $c$]
 \label{thm:disconnect}
 \lean{HilgerPolar.real_mem_rocBoundary_of_gt, HilgerPolar.exists_real_mem_rocBoundary_lt_iff}
 \leanok
@@ -241,4 +280,20 @@ iff $v e^v \le 1/e$ for $v = a(1+bc)/b$, i.e.\ iff $c \le (bW_0(1/e) - a)/(ab)$.
 \begin{proof}
 \leanok
 For $x > -1/b$, (2.9) reads $x = c - \tfrac1a\ln\tfrac{1+bx}{1+bc}$, whose right side is decreasing in $x$. For $x < -1/b$ it is equivalent to $w e^{-w} = v e^{v}$ with $w = -\tfrac ab(1+bx) > 0$; the map $w \mapsto w e^{-w}$ has maximum $e^{-1}$ (from $w \le e^{w-1}$) and, by the intermediate value theorem, takes every value in $(0, e^{-1}]$ on $(0,1]$.
+\end{proof}
+
+\begin{theorem}[The region of convergence is connected]
+\label{thm:roc_connected}
+\lean{HilgerPolar.roc, HilgerPolar.isPreconnected_roc}
+\leanok
+\uses{def:roc, lem:one_add_mul_polar}
+For all $a, b > 0$ and $c > -1/b$, the region $\{z = x+iy : e^{2a(c-x)}(1+bc)^2 < |1+bz|^2\}$ is
+connected. (The paper says that the ROC disconnects for $c$ below the threshold of
+Theorem~\ref{thm:disconnect}. What disconnects there is its boundary and its complement.)
+\end{theorem}
+\begin{proof}
+\leanok
+Rotate $z$ about $-1/b$ to the positive real axis through the angles between
+$\operatorname{Arg}(1+bz)$ and $0$. This keeps $|1+bz|$ and does not decrease $x$, so the path stays
+in the region. It ends on the ray $(c,\infty)$, which lies in the region.
 \end{proof}

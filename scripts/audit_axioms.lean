@@ -21,7 +21,12 @@ import HilgerPolar
 #print axioms HilgerPolar.circleIntegral_eq_integral_polar
 #print axioms HilgerPolar.laplaceH_inversion_contour
 #print axioms HilgerPolar.laplaceH_inversion_polar
+#print axioms HilgerPolar.hIntegers_deltaIntegral_zero_eq_sum
+#print axioms HilgerPolar.hasLaplaceH_laplaceH
+#print axioms HilgerPolar.inversion_contour
+#print axioms HilgerPolar.inversion_polar
 #print axioms HilgerPolar.mem_rocBoundary_iff
 #print axioms HilgerPolar.polar_mem_rocBoundary_iff
 #print axioms HilgerPolar.real_mem_rocBoundary_of_gt
 #print axioms HilgerPolar.exists_real_mem_rocBoundary_lt_iff
+#print axioms HilgerPolar.isPreconnected_roc

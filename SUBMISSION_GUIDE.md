@@ -87,7 +87,7 @@ Each time a theorem becomes sorry-free, add `\leanok` to its blueprint entry.
 From a checkout of `timescales-lean/TimeScales`, with your entry pasted into `papers.yml`:
 
 ```bash
-python3 scripts/verify_submission.py --papers papers.yml --paper-id AFTS-2026-002 --local-repo ../hilger-polar-lean --skip-http
+python3 scripts/verify_submission.py --papers papers.yml --paper-id AFTS-2026-007 --local-repo ../hilger-polar-lean --skip-http
 ```
 
 ## Step 6: submit
@@ -111,7 +111,7 @@ fill in `notes` with the formalization findings (listed below).
 | (2.1) polar form | general `h > 0` | proved |
 | (2.2) shift identity | any time scale, right-scattered `t` | proved |
 | (2.3)–(2.7) inversion | `T = hℤ` | proved |
-| Example 2.1 | algebra of the ROC curve; results of [13] taken as given | proved |
+| Example 2.1 | algebra of the ROC curve and connectedness of the ROC; that the curve bounds the ROC is taken from [13] | proved |
 | Fubini/δ-function argument for general discrete `T` | **not formalized** | see note 1 |
 
 ## Findings so far (for the `notes` field)
@@ -127,6 +127,8 @@ fill in `notes` with the formalization findings (listed below).
 4. **Typo in Example 2.1.** The denominator `(1+bx)² + (1+by)²` should be `(1+bx)² + (by)²`.
 5. **Lambert W.** Mathlib has no Lambert W, so (2.9)-based formulas are stated through
    `v e^v = w`.
+6. **"The ROC becomes disconnected."** The ROC on `P_{a,b}` is always connected
+   (`isPreconnected_roc`). Below the threshold in `c`, its boundary and its complement disconnect.
 
 ## Fallback: TimeScales version conflict
 

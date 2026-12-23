@@ -13,10 +13,10 @@ reuses the Hilger real/imaginary parts from
 | --- | --- | --- |
 | `HilgerPolar/Polar.lean` | §2, (2.1) | polar form `z_p`, level sets of `Re_h`, Jacobian |
 | `HilgerPolar/Shift.lean` | (2.2) | `e_z(σ(t), t₀) = (1 + μR) e^{iωμ} e_z(t, t₀)` |
-| `HilgerPolar/Inversion.lean` | (2.3)–(2.7) | Laplace inversion on `hℤ`, contour and real forms |
-| `HilgerPolar/ExamplePab.lean` | Example 2.1 | ROC boundary on `P_{a,b}` |
+| `HilgerPolar/Inversion.lean` | (1.1), (2.3)–(2.7) | Laplace transform on `hℤ` as a delta integral; inversion, contour and real forms |
+| `HilgerPolar/ExamplePab.lean` | Example 2.1 | ROC boundary on `P_{a,b}`; the ROC is connected |
 
-**Status:** all 21 theorems are proved: 0 `sorry`s, standard axioms only
+**Status:** all 26 audited theorems are proved: 0 `sorry`s, standard axioms only
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Build
